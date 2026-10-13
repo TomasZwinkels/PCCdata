@@ -24,7 +24,7 @@ RESE;educ_field_isced2013;TRUE;;^(F01|F02|F03|F04|F05|F06|F07|F08|F09|F10)$;TRUE
 RESE;org_id;TRUE;;^((CH|DE|NL|IE|UK)_.{12}|NA)$;TRUE;TRUE;;text;ORGS;;;;
 RESE;isco08;TRUE;;^[0-9]{1,4}|OT.{3,6}$;TRUE;TRUE;;text;;;;;
 RESE;tomas_code;TRUE;;.;TRUE;TRUE;;text;;;;;
-POLI;pers_id;FALSE;;^(CH|DE|NL|IE|UK|NO|CA|US)_([A-Z]|[a-z]){2,60}_([A-Z]|[a-z]){1,60}_(([1-2][0,7-9][0-9][0-9]([a-z]{3}){0,1})(-[0-9]){0,1}|(9999)|NA)$;TRUE;TRUE;0,8;text;;;prim;"PARE;RESE;MEME;MINE;ELEN";0.45
+POLI;pers_id;FALSE;;^(CH|DE|NL|IE|UK|NO|CA|US)_([A-Z]|[a-z]){2,60}_([A-Z]|[a-z]){1,60}_(([1-2][0,7-9][0-9][0-9]([a-z]{3}){0,1})(-[0-9]){0,1}|(9999)|NA)$;TRUE;TRUE;0,6;text;;;prim;"PARE;RESE;MEME;MINE;ELEN";0,35
 POLI;id_nl_polca;TRUE;;^[0-9]{4}$;TRUE;TRUE;;text;;;;;
 POLI;id_nl_pdc_num;TRUE;;[0-9]{1,5}$;TRUE;TRUE;;text;;;;;
 POLI;id_nl_pdc_code;TRUE;;^[a-z][a-z0-9]{2}[a-z0-9]{8,10}$;TRUE;TRUE;;text;;;;;
@@ -40,7 +40,7 @@ POLI;id_us_bioguide;TRUE;;^[A-Z][0-9]{6}$;TRUE;TRUE;;text;;;;;
 POLI;id_us_icpsr;TRUE;;[0-9]{1,5}$;TRUE;TRUE;;text;;;;;
 POLI;wikidata_id;TRUE;;^Q.+;TRUE;TRUE;;text;;;;;
 POLI;last_name;TRUE;;^([A-Z]|[a-z]|-){1,70}$;TRUE;TRUE;;text;;;;;
-POLI;first_name;TRUE;;^([A-Z]|[a-z]|-){1,60}$;TRUE;TRUE;;text;;;;;
+POLI;first_name;TRUE;;^([A-Z]|[a-z]|-){1,60}(_(jun|sen))?(_[ivx]{1,4})?$;TRUE;TRUE;;text;;;;;
 POLI;other_name;TRUE;;^([A-Z]|[a-z]|-| ){2,60}$;TRUE;TRUE;;text;;;;;
 POLI;gender;TRUE;;(f|m|NA|nb|tm|tf);TRUE;TRUE;;text;;;;;
 POLI;birth_date;TRUE;;^(([0-9]{2}){0,1}(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec){0,1}((1|2)(0|7|8|9)([0-9]{2})))(\[\[(rcen|lcen)\]\]){0,1}|(NA|NC)$;TRUE;TRUE;;text;;;;;

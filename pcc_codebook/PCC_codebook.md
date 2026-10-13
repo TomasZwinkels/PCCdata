@@ -176,7 +176,7 @@ Politician level variables are all static variables on the level of individual p
 | `pers_id` | PriID | [country]\_[last\_name]\_[first\_name]\_[year\_of\_birth] e.g. CH\_Abate\_Fabio\_1966, DE\_Mueller\_Johann\_1956dec, NL\_Mark\_Rutte\_1956dec-1 | **parliamentarians individual identification code**: a combination of `country_abb`, `last_name`, `first_name` and `birth_date` | COMP |
 | `id_[country]_parl` | ID | 2739 = Gobbi, Norman | **e.g. parlamentsdienst CH identification number**: identification number, as used by the CH Parlamentsdienst | CWA |
 | `last_name` | String | Mueller, deCourten, Mutlu-Blum | **parliamentarian's last name**: contains the last name with 'von' etc. connected, double last names hyphenated and special characters replaced | COMP |
-| `first_name` | String | "Jules-Henri", "Elisabeth", "Johann-Ulrich-Werner", "Heinrich-E." | **parliamentarian's first name**: contains the first name with double first names hyphenated and special characters replaced | COMP |
+| `first_name` | String | "Jules-Henri", "Elisabeth", "Johann-Ulrich-Werner", "Heinrich-E.", "Harry-Flood_jun", "John_sen_ii" | **parliamentarian's first name**: contains the first name with double first names hyphenated, special characters replaced, and generational suffixes appended after underscores | COMP |
 | `other_name` | String | Hans, Muller | **parliamentarian's alternative name or alias**: contains an (array of) first or last name(s) or alias(es) for matching purposes | CWA |
 | `gender` | Factor | m = male, f = female, nb = non-binary, tm = trans male, tf = trans female | **parliamentarian's gender** | COMP |
 | `birth_date` | Date | 16apr1897, 29may1930 | **parliamentarian's birth date** | COMP |
@@ -199,7 +199,7 @@ Politician level variables are all static variables on the level of individual p
 **Parliamentarians individual primary identification code**: Identification code, individual to each parliamentarian across levels. The code consists of:
 - Country abbreviation (as specified in variable `country_abb`)
 - Last name (as specified in variable `last_name`) — but see the hyphenated-surname rule below
-- First name (as specified in `first_name`) — only the first part of a double first name (see below)
+- First name (as specified in `first_name`) — only the first part of a double first name, and never a generational suffix (see below)
 - Year of birth (as specified by the last four digits of variable `birth_date`)
 
 All connected by underscores.
@@ -214,6 +214,7 @@ the `pers_id`. For example, the person whose
 `DE_Mackensen_Isabel_1986`; `Goering-Eckardt` / `Katrin-Dagmar` gives
 `DE_Goering_Katrin_1966`. (This keeps `pers_id`s stable when a second surname is
 added by marriage, and reserves the hyphen for the disambiguation index `-x`.)
+Generational suffixes in `first_name` never enter the `pers_id`: `first_name` `Harry-Flood_jun` gives `Harry`, and `John_sen_ii` gives `John`.
 
 **Special cases:**
 - If the ID is not unique to one person, the month of birth is appended by underscore
@@ -234,7 +235,13 @@ Alternative IDs and how they correspond to the main ID can be found in the appen
 - All accents or similar (é, ã, ê, š, ğ, ç, ÿ) are left out, instead just the basic letter is written (e, a, e, s, g, c, y)
 - If names contain prepositions like 'Von' or 'Van der' then the space between these prepositions (name-particle) and the actual lastname are removed and capitals are replaced. So, 'Von Liebig' is spelled as 'vonLiebig' and 'Van Der Maden' is spelled as 'vanderMaden'
 - If the names contain multiple parts (e.g. first_name Jean Luc) then the spaces are replaced with hyphens (e.g. Jean-Luc)
-- Additional non-name particles such as junior are included after underscores (Carl_jun)
+- Generational suffixes (junior, senior, and ordinals such as II or III) are part of the first name. They are written at the end of `first_name`, after all given names, and never in `last_name` or `other_name`. Each suffix is written as a code preceded by an underscore:
+  - `jun` for Jr., jr., jun., Junior;
+  - `sen` for Sr., sr., sen., Senior;
+  - lowercase Roman numerals for ordinals (`ii`, `iii`, `iv`, `v`, ...); older spellings such as 2d and 3d map to `ii` and `iii`.
+- A first name carries at most one of `jun`/`sen` and at most one numeral. When both occur they are always written in this fixed order, regardless of the order in the source: first `jun` or `sen`, then the numeral. Examples: `Carl_jun`, `Harry-Flood_jun`, `John_iii`; "John Smith, II, Sr." and "John Smith, Sr., II" are both `John_sen_ii`.
+- If sources disagree about a person's suffix, the form given by the pipeline's primary source is recorded; the alternative is documented in the pipeline.
+- Titles and predicates (e.g. Dr., Graf, Baron, Dutch *jhr.*) are not generational suffixes and are not recorded this way.
 
 The first three rules (umlauts, ß, accents) are not specific to names: they apply to every exported text field in every data frame — see [Value Conventions](#value-conventions).
 
@@ -242,10 +249,10 @@ The first three rules (umlauts, ß, accents) are not specific to names: they app
 **Parliamentarian's last name**: The last name(s) of the parliamentarian, following the cleanup rules specified above.
 
 #### first_name
-**Parliamentarian's first name**: The first name(s) of the parliamentarian, following the cleanup rules specified above.
+**Parliamentarian's first name**: The first name(s) of the parliamentarian, following the cleanup rules specified above, including any generational suffixes (`_jun`, `_sen`, `_ii`, ...) at the end.
 
 #### other_name
-**Parliamentarian's alternative names or alias**: Contains an (array of) first or last name(s) or alias(es) in case there is or was another first or last name used than mentioned in `first_name` or `last_name`. This might be due to name change, a maiden name, or a commonly used shortage or alias. Note that the second part of a hyphenated / double surname (Doppelname) is **not** recorded here — it is already carried in full in the `last_name` field (e.g. `last_name` `Michaud-Gigon`, `pers_id` `CH_Michaud_Sophie_1975`); `other_name` is reserved for a name **not** otherwise captured, most often a former / pre-marriage surname the source supplies separately.
+**Parliamentarian's alternative names or alias**: Contains an (array of) first or last name(s) or alias(es) in case there is or was another first or last name used than mentioned in `first_name` or `last_name`. This might be due to name change, a maiden name, or a commonly used shortage or alias. Note that the second part of a hyphenated / double surname (Doppelname) is **not** recorded here — it is already carried in full in the `last_name` field (e.g. `last_name` `Michaud-Gigon`, `pers_id` `CH_Michaud_Sophie_1975`); `other_name` is reserved for a name **not** otherwise captured, most often a former / pre-marriage surname the source supplies separately. Generational suffixes (junior, senior, II, ...) are not recorded here; they belong in `first_name`.
 
 #### gender
 **Parliamentarian's gender**: Gives the gender of the parliamentarian in string format:
